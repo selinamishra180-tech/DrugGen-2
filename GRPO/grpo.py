@@ -88,9 +88,11 @@ plapt = Plapt()
 def plapt_reward(prompts, completions, **kwargs) -> list:
     rewards = []
 
-    for seq, smi in zip(prompts, completions):
+    for prompt, smi in zip(prompts, completions):
         penalty = check_smiles(smi)
         if not penalty:
+            match = re.search(r'(?<=<P>).*?(?=<L>)', prompt)
+            seq = match.group()
             result = plapt.predict_affinity([seq], [smi])
             reward = result[0]["neg_log10_affinity_M"]
         else:
