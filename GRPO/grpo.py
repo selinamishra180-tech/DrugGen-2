@@ -116,26 +116,32 @@ def plapt_reward(prompts, completions, **kwargs) -> list:
     return rewards
 
 ## 2.repeated batch 
-
 def repeated_in_batch_reward(prompts, completions, **kwargs) -> list: 
     rewards = []
     for com in completions : 
-        if completions.count(com) > 1:
-            rewards.append(0)
+        penalty = check_smiles(com)
+        if not penalty:
+            if completions.count(com) > 1:
+                rewards.append(0)
+            else: 
+                rewards.append(1)
         else: 
-            rewards.append(1)
+            rewards.append(0)
+            
     return rewards
 
-
-
-## 2. similar to approved 
+## 3. similar to approved 
 def repeated_in_approved_list_reward(prompts, completions, **kwargs) -> list: 
     rewards = []
     for com in completions : 
-        if com in df_ApprovedSmiles["smiles"].values : 
-            rewards.append(0)
+        penalty = check_smiles(com)
+        if not penalty:
+            if com in df_ApprovedSmiles["smiles"].values : 
+                rewards.append(0)
+            else: 
+                rewards.append(1)
         else: 
-            rewards.append(1)
+            rewards.append(0)
     return rewards
 
 
