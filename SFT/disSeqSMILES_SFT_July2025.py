@@ -29,7 +29,7 @@ torch.manual_seed(42)
 
 # Split data
 dataset_size = len(dataset)
-train_size = int(0.8 * dataset_size)
+train_size = int(dataset_size)
 val_size = dataset_size - train_size
 
 # Use random split to create datasets for training and testing
@@ -49,7 +49,6 @@ class CustomDataset(Dataset):
     def __getitem__(self, idx):
         input_text = self.data[idx]
 
-
         # encode text
         tokenized_inputs = self.tokenizer(input_text, max_length=self.max_length, padding="max_length", truncation=True, return_tensors="pt")
 
@@ -68,8 +67,8 @@ train_dataset = CustomDataset(data=train_data, tokenizer=tokenizer, max_length=7
 train_dataloader = DataLoader(train_dataset, batch_size=8, shuffle=True)
 
 # Create a custom dataset for validation
-val_dataset = CustomDataset(data=val_data, tokenizer=tokenizer, max_length=768)
-val_dataloader = DataLoader(val_dataset, batch_size=8, shuffle=False)
+# val_dataset = CustomDataset(data=val_data, tokenizer=tokenizer, max_length=768)
+# val_dataloader = DataLoader(val_dataset, batch_size=8, shuffle=False)
 
 
 from trl import SFTTrainer, SFTConfig
@@ -78,39 +77,37 @@ from transformers import GPT2LMHeadModel, get_linear_schedule_with_warmup
 pretrained_model = '/home/u111169/.cache/huggingface/hub/models--liyuesen--druggpt/snapshots/9c03bc4c40f4c915fdf734396f3f437cc956c4b5'
 model = GPT2LMHeadModel.from_pretrained(pretrained_model)
 model.resize_token_embeddings(len(tokenizer.get_vocab()))
-# Check if GPU is available and if not, use CPU
-device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
-# Move the model to the GPU
+device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 model = model.to(device)
 
 
 sft_config = SFTConfig(
-    output_dir= 'disSftJun2025',
-    num_train_epochs=5,
+    output_dir= '/home/u111169/blkdir/old_sft_July2',
+    num_train_epochs=10,
     per_device_train_batch_size=8,
-    per_device_eval_batch_size=8,
-    save_total_limit=5,
-    evaluation_strategy="steps",
+    # per_device_eval_batch_size=8,
+    save_total_limit=10,
+    # evaluation_strategy="steps",
     save_strategy = "epoch",
-    eval_steps=50,
-    logging_dir= 'disSftJun22025',
+    # eval_steps=50,
+    logging_dir= '/home/u111169/blkdir/old_sft_July2',
     logging_strategy="steps",
     logging_steps=25,
-    do_eval=True,
+    do_eval=False,
     do_train=True,
-    learning_rate=5e-5,
+    learning_rate=5e-4,
     adam_epsilon=1e-08,
     warmup_steps=100,               
-    eval_accumulation_steps=2,
+    # eval_accumulation_steps=1,
     gradient_checkpointing=False,
     auto_find_batch_size=False,
-    gradient_accumulation_steps = 2,
+    gradient_accumulation_steps = 1,
     dataloader_drop_last=True,
     save_safetensors=False,  
     max_seq_length = 768
 
-)  
+)
 
 
 # optimizer
@@ -119,7 +116,7 @@ params = model.parameters()
 
 optimizer = PyTorchAdamW(
     params,
-    lr=5e-5,
+    lr=5e-4,
     eps=1e-08,
 )
 
@@ -139,7 +136,7 @@ trainer = SFTTrainer(
     model=model,
     args=sft_config,
     train_dataset=train_dataset,
-    eval_dataset=val_dataset,
+    # eval_dataset=val_dataset,
     optimizers=(optimizer, scheduler),
 
 )

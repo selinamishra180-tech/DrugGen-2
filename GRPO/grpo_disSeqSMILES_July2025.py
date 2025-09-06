@@ -1,4 +1,3 @@
-#  Imports 
 import os
 import csv
 from csv import QUOTE_MINIMAL
@@ -6,9 +5,8 @@ import torch
 import pandas as pd
 from plapt import Plapt
 from plapt_example_with_validation import check_smiles
-from ppo_utils_dis import dataset_gen_dis
+from ppo_utils_dis import dataset_gen_dis, texter_dis
 import numpy as np
-import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 from transformers import AutoTokenizer ,AutoModelForCausalLM, AutoModel
@@ -17,42 +15,34 @@ import torch.nn.functional as F
 from transformers import AutoConfig
 from trl import GRPOConfig, GRPOTrainer
 import time
-from datasets import Dataset 
+import re
 
-############################################
-# PARAMS 
-############################################
-PATH2MODEL = "" 
-PATH2TOKENIZER = "/home/u111169/dtr/disSeqSmilesSFT/diseaseTokenizer"
-OUTPUT_DIR = "" 
-TRAIL_OUT_PATH = ""
-logging_dir = "" 
+PATH2MODEL = "/home/u111169/blkdir/old_sft_July2/checkpoint-10434"
+PATH2TOKENIZER = "/home/u111169/dtr/diseaseTokenizer"
+TRAIL_OUT_PATH = "/home/u111169/blkdir/free_k_grpo_dis_old_sft/free_k_grpo_dis_old_sft.txt"
+OUTPUT_DIR = "/home/u111169/blkdir/free_k_grpo_dis_old_sft/free_k_grpo_dis_old_sft" 
+logging_dir = "/home/u111169/blkdir/free_k_grpo_dis_old_sft/free_k_grpo_dis_old_sft"
+
 max_seq_length = 1024
 max_prompt_length = 768
 max_completion_length = max_seq_length - max_prompt_length
-#########
-per_device_train_batch_size = 4
-num_generations = 4
-#########
-num_train_epochs = 1
-warmup_steps = 10
-learning_rate = 1e-6
-save_steps = 1
-save_total_limit = 3
+
+per_device_train_batch_size = 10
+num_generations = 40
+
+num_train_epochs = 10
+warmup_steps = 100
+learning_rate = 5e-6
+save_steps = 6871
+save_total_limit = 20
 logging_steps = 1
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
 df_ApprovedSmiles = pd.read_csv('/home/u111169/dtr/Data/drugSmilesSdf11162023.csv')
 
-
-############################################
-#  Load Model and Tokenizer 
-############################################
 model = AutoModelForCausalLM.from_pretrained(PATH2MODEL)
 tokenizer = AutoTokenizer.from_pretrained(PATH2TOKENIZER)
 
-############################################
 # build dataset
-############################################
 def tensor_size(prompt):
     input_ids = tokenizer(prompt, return_tensors='pt')["input_ids"]
     return input_ids.size(1)
@@ -76,13 +66,11 @@ df['tensor_size'] = df['prompt'].apply(tensor_size)
 df = df[df['tensor_size'] <= 768]
 
 df.dropna(inplace= True)
+df = df.reset_index(drop=True)
+dataset = Dataset.from_pandas(df[['prompt']])
 
-dataset = Dataset.from_pandas(df)
-############################################
 # reward functions 
-############################################
-
-## 1. plapt 
+## 1. plapt
 plapt = Plapt()
 
 def plapt_reward(prompts, completions, **kwargs) -> list:
@@ -99,7 +87,6 @@ def plapt_reward(prompts, completions, **kwargs) -> list:
             reward = 0
         rewards.append(reward)
  
-    ###### PRINT AND SAVE ######
     outputs = []
     for i in range(len(prompts)): 
         output = f"""{'-'*20}\n\\n\n\nInputs:\n{prompts[i]}\n\n\nResponse:\n{completions[i]}\n\nScore:\n{rewards[i]}"""
@@ -115,10 +102,10 @@ def plapt_reward(prompts, completions, **kwargs) -> list:
 
     return rewards
 
-## 2.repeated batch 
+## 2.repeated in batch 
 def repeated_in_batch_reward(prompts, completions, **kwargs) -> list: 
     rewards = []
-    for com in completions : 
+    for com in completions :
         penalty = check_smiles(com)
         if not penalty:
             if completions.count(com) > 1:
@@ -145,21 +132,17 @@ def repeated_in_approved_list_reward(prompts, completions, **kwargs) -> list:
     return rewards
 
 
-############################################
-# trainer 
-############################################
-
 grpo_config = {
-    # Standard Training Arguments
+    # Training Arguments
     "output_dir": OUTPUT_DIR,
     "overwrite_output_dir": False,
     "do_train": True,
     "do_eval": False,
     "do_predict": False,
     "per_device_train_batch_size": per_device_train_batch_size,
-    "gradient_accumulation_steps": 1,
+    "gradient_accumulation_steps": 4,
     "learning_rate": learning_rate,
-    "lr_scheduler_type": "cosine",
+    "lr_scheduler_type": "linear",
     "weight_decay": 0.1,
     "optim": "adamw_torch",
     "adam_beta1": 0.9,
@@ -181,15 +164,14 @@ grpo_config = {
     "no_cuda": False,
     "seed": 42,
     "data_seed": 42,
-    "bf16": torch.cuda.is_available() and torch.cuda.is_bf16_supported(),
+    "fp16": True,
     "report_to": "none",
 
     # Generation Parameters
     "max_prompt_length": max_prompt_length,     
     "num_generations": num_generations,         
     "max_completion_length": max_completion_length,  
-    "temperature": 1.0,            
-
+    "temperature": 1.0,
 }
 training_args = GRPOConfig(**grpo_config)
 
