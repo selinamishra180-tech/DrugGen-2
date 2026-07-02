@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://opensource.org/licenses/Apache-2.0">
-    <img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License: Apache 2.0">
+    <img src="https://img.shields.io/badge/License-GPL%20v3-blue.svg" alt="License: Apache 2.0">
   </a>
   <a href="https://www.python.org/downloads/">
     <img src="https://img.shields.io/badge/python-3.8+-blue.svg" alt="Python 3.8+">
@@ -10,16 +10,14 @@
   <a href="">
     <img src="https://img.shields.io/badge/🤗-HuggingFace-yellow.svg" alt="HuggingFace">
   </a>  
-  <a href="">
+  <a href="https://huggingface.co/alimotahharynia/DrugGen-2">
     <img src="https://img.shields.io/badge/arXiv-2508.18579-b31b1b.svg" alt="arXive">
   </a>
 </p>
 
 <p align="center">
-  <img src="logo.png" alt="Logo" width="500">
+  <img src="<img width="1536" height="1024" alt="logo" src="https://github.com/user-attachments/assets/f1bca1ea-09e6-4529-8f9c-76cb6d406daf" />" alt="Logo" width="500">
 </p>
-
-## TL;DR
 
 We introduce DrugGen‑2, a disease‑aware large language model that generates small molecules conditioned on both disease pathways and target protein which improves drug discovery by incorporating disease context.
 
@@ -27,13 +25,10 @@ We introduce DrugGen‑2, a disease‑aware large language model that generates 
 
 ## Abstract
 
-Current computational approaches for drug design typically focus on generating molecules conditioned on specific targets or general molecular properties, often neglecting the influence of disease context on target behavior and therapeutic outcomes. To address this gap, we introduce DrugGen-2, a novel generative model that designs small molecules conditioned on both disease ontology and target protein sequences. DrugGen-2 was developed by fine-tuning a pre-trained GPT-2 model on a curated dataset of approved drugs linked to their diseases and targets, using a two-step strategy of supervised fine-tuning followed by reinforcement learning via group relative policy optimization (GRPO). This process was guided by reward functions optimizing for chemical validity, novelty, diversity, and high predicted binding affinity. When evaluated on five protein targets relevant to diabetic nephropathy, DrugGen-2 significantly outperformed baseline models (DrugGPT and DrugGen). It demonstrated a superior capacity to generate unique molecules, exhibited greater structural similarity to approved drugs, and achieved improved predicted binding affinities across all targets. Molecular docking analyses further supported these findings, identifying candidate ligands with strong binding potential, including compounds with predicted affinities exceeding those of reference drugs such as enalapril for angiotensin-converting enzyme (ACE). By integrating disease-specific context into molecular generation, DrugGen-2 advances AI-assisted drug discovery, offering a powerful tool for de novo design and drug repurposing that accounts for the complex interplay between diseases and molecular targets.
+Current computational approaches for drug design typically focus on generating molecules conditioned on specific targets or general molecular properties, often neglecting the influence of disease context on target behavior and therapeutic outcomes. To address this gap, we introduce DrugGen-2, a novel generative model that designs small molecules conditioned on both disease ontology and target protein sequences. DrugGen-2 was developed by fine-tuning a pre-trained GPT-2 model on a curated dataset of approved drugs linked to their diseases and targets, using a two-step strategy of supervised fine-tuning followed by reinforcement learning via group relative policy optimization (GRPO). This process was guided by reward functions optimizing for chemical validity, novelty, diversity, and high predicted binding affinity. When evaluated on five protein targets relevant to diabetic nephropathy, DrugGen-2 significantly outperformed baseline models (DrugGPT and DrugGen). It demonstrated a superior capacity to generate unique molecules, exhibited greater structural similarity to approved drugs, and achieved improved predicted binding affinities across all targets. Molecular docking analyses further supported these findings, identifying candidate ligands with strong binding potential, including compounds with predicted affinities (–9.917, –9.485, and –9.367) exceeding those of reference drugs such as enalapril for angiotensin-converting enzyme (–8.283). By integrating disease-specific context into molecular generation, DrugGen-2 advances AI-assisted drug discovery, offering a powerful tool for de novo design and drug repurposing that accounts for the complex interplay between diseases and molecular targets.
 
 
-
-![General flow image](Figure1.png)
-
-*Figure 1. Schematic representation of DrugGen-2 development and evaluation. The top section shows dataset preparation and the training process through supervised fine-tuning (SFT) and group proximal policy optimization (GPPO) using a customized reward function. The bottom section outlines the assessment process, based on validity, diversity, novelty, and binding affinity for DrugGen-2, DrugGen, and DrugGPT, along with docking simulations for DrugGen-2.*
+![General flow image](![Uploading Figure1.png…]())
 
 ---
 
@@ -43,7 +38,7 @@ Current computational approaches for drug design typically focus on generating m
   Three reward functions (binding affinity via PLAPT, molecular diversity, and novelty vs. approved drugs) guide GRPO after supervised fine‑tuning. All rewards converge smoothly within 10 epochs, indicating a well‑behaved training process.
 
 - **Superior unique generation**  
-  When asked to produce 500 unique candidates per target, DrugGen‑2 yields a median of 409–444 unique molecules, compared to 50 for DrugGen and 219 for DrugGPT (χ² = 88.80, p < 10⁻⁹). Performance is consistent across different MeSH tree inputs.
+  When asked to produce 500 unique candidates per target, DrugGen‑2 yields a median of 409–444 unique molecules, compared to 50 for DrugGen and 219 for DrugGPT (χ² = 88.80, p < 10⁻⁹). Performance is consistent across different MeSH DAG inputs.
 
 - **Near‑perfect chemical validity**  
   Across all five targets, the proportion of valid small molecules generated by DrugGen‑2 ranges from 99% to 100%, on par with DrugGPT and DrugGen.
@@ -52,7 +47,7 @@ Current computational approaches for drug design typically focus on generating m
   DrugGen‑2 molecules exhibit a median Tanimoto similarity of 0.70 to approved drugs, significantly greater than DrugGPT (0.30) and DrugGen (0.64) (H = 961.88, ε² = 0.34, p < 10⁻²⁰⁴).
 
 - **Improved predicted binding affinity**  
-  Designed candidates show enhanced affinity for the five key targets, supported by a validated docking protocol (ligand RMSD of 1.44 Å for PPARγ, 4.87 Å for the more flexible ACE active site).
+  Designed candidates show enhanced affinity for the five key targets, supported by a validated docking protocol.
 
 ---
 
