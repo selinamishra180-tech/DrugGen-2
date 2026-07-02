@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="<img width="1536" height="1024" alt="logo" src="https://github.com/user-attachments/assets/f1bca1ea-09e6-4529-8f9c-76cb6d406daf" />" alt="Logo" width="500">
+  <img width="1536" height="1024" alt="logo" src="https://github.com/user-attachments/assets/f1bca1ea-09e6-4529-8f9c-76cb6d406daf" />
 </p>
 
 We introduce DrugGen‑2, a disease‑aware large language model that generates small molecules conditioned on both disease pathways and target protein which improves drug discovery by incorporating disease context.
