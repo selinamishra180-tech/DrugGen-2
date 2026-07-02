@@ -7,10 +7,10 @@
   <a href="https://www.python.org/downloads/">
     <img src="https://img.shields.io/badge/python-3.8+-blue.svg" alt="Python 3.8+">
   </a>
-  <a href="">
+  <a href="https://huggingface.co/alimotahharynia/DrugGen-2">
     <img src="https://img.shields.io/badge/🤗-HuggingFace-yellow.svg" alt="HuggingFace">
   </a>  
-  <a href="https://huggingface.co/alimotahharynia/DrugGen-2">
+  <a href="">
     <img src="https://img.shields.io/badge/arXiv-2508.18579-b31b1b.svg" alt="arXive">
   </a>
 </p>
