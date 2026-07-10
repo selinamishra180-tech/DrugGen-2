@@ -142,6 +142,15 @@ python druggen2_generator.py \
 ## Citation
 If you use this model in your research, please cite our paper:
 ```
+@misc{motahharynia2026druggen2diseaseawarelanguage,
+      title={DrugGen 2: A disease-aware language model for enhancing drug discovery}, 
+      author={Ali Motahharynia and Mohammadreza Ghaffarzadeh-Esfahani and Mahsa Sheikholeslami and Navid Mazrouei and Matin Irajpour and Yousof Gheisari and Hajar Sirous},
+      year={2026},
+      eprint={2607.08404},
+      archivePrefix={arXiv},
+      primaryClass={q-bio.QM},
+      url={https://arxiv.org/abs/2607.08404}, 
+}
 ```
 
 
